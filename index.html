@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KrishiSathi · কৃষিসাথী</title>
+<meta name="description" content="Farm app for Bangladesh: live district weather with farm alerts, disease check, farm advice, market prices, Q&amp;A, learning, records and jobs. English and Bangla.">
+<meta name="theme-color" content="#1d6b3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf4,#0e1711);--card:light-dark(#ffffff,#16231a);--ink:light-dark(#17241b,#e8f1ea);--mute:light-dark(#5b6b5f,#9fb3a5);
+--line:light-dark(#e2e6dc,#26382c);--leaf:light-dark(#1d6b3c,#5fc483);--leaf2:light-dark(#e3f2e7,#1b3324);--soil:light-dark(#7a4b2a,#d39a6c);--sun:#f2b705;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 8px}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px}h3{font-size:18px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;background:var(--leaf);color:#fff;font-weight:600}
+:root:not([data-theme=light]) button{color:light-dark(#fff,#0b140e)}
+button.ghost{background:transparent;color:var(--leaf);border:1.5px solid var(--leaf)}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:90px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.top{position:sticky;top:0;z-index:5;background:var(--leaf);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw)}
+:root .top{color:light-dark(#fff,#0b140e)}
+.brand{font-weight:700;font-size:22px;flex:1;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+.lang{background:rgba(255,255,255,.18);color:inherit;min-height:40px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1240px;margin:0 auto;min-height:calc(100% - 60px)}
+nav.side{padding:16px 10px;border-right:1px solid var(--line);position:sticky;top:60px;align-self:start}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px}
+nav a svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+nav a.on{background:var(--leaf2);color:var(--leaf);font-weight:700}
+main{padding:20px max(16px,3vw) 100px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--leaf2);color:var(--leaf)}
+.tag.soil{background:light-dark(#f3e6da,#3a2a1c);color:var(--soil)}
+.tag.sun{background:light-dark(#fff3c4,#3b3210);color:light-dark(#6b5000,#ffd75a)}
+.note{font-size:13px;color:var(--mute)}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:300px;margin-bottom:16px;color:#14301e}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:22px;max-width:560px}
+.hero h1{color:#0f2a18}
+.wx{display:inline-flex;gap:14px;background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px;margin-top:8px;flex-wrap:wrap;color:#14301e}
+.wx b{font-size:28px}a.wx{text-decoration:none}.wx svg{width:44px;height:44px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.tile{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:110px}
+.tile svg{width:30px;height:30px;stroke:var(--leaf);fill:none;stroke-width:1.8}
+.tile b{font-size:17px}.tile span{font-size:13px;color:var(--mute)}
+.drop{border:2px dashed var(--leaf);border-radius:18px;padding:22px;text-align:center;background:var(--leaf2);display:block;cursor:pointer}
+.drop img{max-height:220px;border-radius:12px;margin:0 auto 10px;display:block;max-width:100%}
+.drop input{display:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+ol,ul{padding-left:20px;margin:0 0 10px}
+.tip{border-left:0;padding:14px;border-radius:14px;background:var(--leaf2);margin-bottom:10px}
+.tip.warn{background:light-dark(#fff3c4,#3b3210)}
+details summary{cursor:pointer;font-weight:600;color:var(--leaf);min-height:32px;display:flex;align-items:center}
+.fc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
+.fc div{background:var(--leaf2);border-radius:12px;padding:8px 2px}.fc b{display:block;font-size:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right}
+.up{color:var(--leaf);font-weight:600}.dn{color:var(--red);font-weight:600}
+.trend{display:flex;align-items:flex-end;gap:4px;height:140px;padding-top:10px}
+.trend div{flex:1;background:var(--leaf);border-radius:6px 6px 0 0;position:relative;opacity:.85}
+.trend div:last-child{background:var(--sun);opacity:1}
+.post{border-bottom:1px solid var(--line);padding:14px 0}.post:last-child{border:0}
+.ans{margin:8px 0 0 14px;padding:10px 12px;border-radius:12px;background:var(--leaf2);font-size:15px}
+.vote{background:var(--leaf2);color:var(--leaf);min-height:36px;padding:0 10px;font-size:14px}
+.big{font-size:34px;font-weight:700;line-height:1}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi div{padding:14px;border-radius:14px;background:var(--leaf2)}
+.kpi div:nth-child(2){background:light-dark(#f3e6da,#3a2a1c)}
+.kpi div.loss{background:light-dark(#fde2df,#3a1a18)}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.hbar .bar{height:14px}.hbar .bar i{background:var(--soil)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.opt.ok{border-color:var(--leaf);background:var(--leaf2)}.opt.no{border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#17241b;color:#fff;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+.wnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.wnow svg{width:96px;height:96px}.wnow .t{font-size:56px;font-weight:700;line-height:1}
+.wst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-top:14px}
+.wst div{background:var(--leaf2);border-radius:12px;padding:10px 12px;font-size:14px}.wst b{display:block;font-size:20px}
+.hr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:end;height:150px;text-align:center;font-size:13px}
+.hr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.hr i{display:block;background:var(--sun);border-radius:8px 8px 0 0;margin:2px 4px 0}
+.hr svg{width:26px;height:26px;margin:0 auto}
+.day{display:grid;grid-template-columns:70px 34px 42px minmax(0,1fr) 42px 64px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.day:last-child{border:0}.day svg{width:30px;height:30px}.rng{height:10px;border-radius:99px;background:var(--line);position:relative}.rng i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#7cc4e4,#f2b705)}
+.rain{color:light-dark(#1f6fa3,#7cc4e4);font-weight:600;text-align:right}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:var(--leaf2);margin-bottom:10px}
+.alert.warn{background:light-dark(#fff3c4,#3b3210)}.alert.bad{background:light-dark(#fde2df,#3a1a18)}
+.alert svg{width:30px;height:30px}
+@media(max-width:520px){.day{grid-template-columns:52px 30px 34px minmax(0,1fr) 34px 46px;gap:6px;font-size:14px}}
+nav.bot{display:none}
+@media(max-width:820px){
+ .wrap{grid-template-columns:minmax(0,1fr)}nav.side{display:none}
+ nav.bot{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;padding:4px 4px max(4px,env(safe-area-inset-bottom))}
+ nav.bot a{flex:1 0 74px;flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;text-align:center;justify-content:center}
+ .kpi{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#f2b705"/><path d="M16 26V12M16 18c-5 0-7-4-7-7 4 0 7 2 7 7zm0-2c4 0 7-3 7-7-4 0-7 3-7 7z" fill="#1d6b3c" stroke="#1d6b3c" stroke-width="1.5"/></svg><span data-t="app">KrishiSathi</span></div>
+ <button class="lang" id="instBtn" hidden>Install</button>
+ <button class="lang" id="langBtn" aria-label="Switch language">বাংলা</button>
+</header>
+<div class="wrap">
+ <nav class="side" id="sideNav"></nav>
+ <main>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+   <div class="hero">
+    <svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f5"/><stop offset="1" stop-color="#fdf2c8"/></linearGradient>
+     <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf6a"/><stop offset="1" stop-color="#5fa646"/></linearGradient>
+     <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a3c"/><stop offset="1" stop-color="#2f7a30"/></linearGradient></defs>
+     <rect width="800" height="320" fill="url(#sky)"/>
+     <circle cx="690" cy="70" r="38" fill="#f6c933"/><circle cx="690" cy="70" r="54" fill="#f6c933" opacity=".25"/>
+     <path d="M0 170 Q120 140 250 160 T520 150 T800 160 V320 H0Z" fill="#b9dca0"/>
+     <path d="M0 195 Q160 170 330 190 T800 180 V320 H0Z" fill="url(#f1)"/>
+     <g transform="translate(560 140)"><path d="M0 40 L40 10 L80 40Z" fill="#7a4b2a"/><rect x="8" y="40" width="64" height="40" fill="#e9d7b6"/><rect x="32" y="54" width="16" height="26" fill="#7a4b2a"/><path d="M0 40 L40 10 L40 40Z" fill="#5e391f"/></g>
+     <g transform="translate(470 130)"><rect x="-3" y="20" width="6" height="70" fill="#6b4a2b"/><circle r="30" cy="10" fill="#3f8a3a"/><circle r="22" cx="18" cy="22" fill="#357a32"/></g>
+     <path d="M0 240 Q200 210 420 235 T800 225 V320 H0Z" fill="url(#f2)"/>
+     <g stroke="#a7d97a" stroke-width="3" stroke-linecap="round" opacity=".8">
+      <path d="M380 320 L470 240"/><path d="M430 320 L520 240"/><path d="M480 320 L570 238"/><path d="M530 320 L620 236"/><path d="M580 320 L670 234"/><path d="M630 320 L720 232"/><path d="M680 320 L770 230"/>
+     </g>
+     <path d="M0 290 Q300 270 800 290 V320 H0Z" fill="#1f5f2e"/>
+    </svg>
+    <div class="in">
+     <p class="tag sun" id="today">Today</p>
+     <h1 data-t="heroT">Good afternoon, Rahim</h1>
+     <p data-t="heroP">Boro rice · tillering stage · Bogura</p>
+     <a class="wx" href="#weather" id="heroWx" aria-label="Open weather"></a>
+    </div>
+   </div>
+   <div class="g2">
+    <div class="card"><h3 data-t="todayAdv">Today's advice</h3>
+     <div class="tip"><b>Top-dress urea this week.</b> Your rice is at tillering, the main time it needs nitrogen.</div>
+     <div class="tip warn"><b>Watch for blast.</b> Cool nights and morning dew favour leaf blast in Boro rice.</div>
+     <a href="#advisor" class="small" data-t="seeAll">See all advice and why</a></div>
+    <div class="card"><h3 data-t="priceSnap">Prices at Bogura today</h3><div id="snap"></div><a href="#market" class="small" data-t="seeMk">See all markets</a></div>
+   </div>
+   <div class="tiles" id="tiles"></div>
+   <p class="note" style="margin-top:12px">Weather is live. Names, prices, posts and jobs are still sample data while the rest of the app is built.</p>
+  </section>
+
+  <!-- DIAGNOSE -->
+  <section class="view" id="v-diagnose">
+   <h1 data-t="diagnose">Disease check</h1>
+   <p class="mute" data-t="diagP">Photograph a sick leaf. Get a likely diagnosis and what to do next.</p>
+   <div class="g2">
+    <div class="card">
+     <label for="dCrop" data-t="crop">Crop</label><select id="dCrop"></select>
+     <label class="drop" for="dFile" id="drop"><span id="dPrev"></span><b data-t="upload">Take or choose a leaf photo</b><br><span class="small mute">JPG or PNG, close-up of the affected leaf</span><input type="file" id="dFile" accept="image/*" capture="environment"></label>
+     <div class="row" style="margin-top:12px"><button id="dGo" data-t="analyze">Check this leaf</button></div>
+     <p class="note" style="margin-top:8px">Prototype: the result is a simulated match. A real version would run an image model trained on labelled leaf photos.</p>
+    </div>
+    <div class="card" id="dRes"><h3 data-t="result">Result</h3><p class="mute">Add a photo and press Check to see a diagnosis here.</p></div>
+   </div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h2 data-t="library">Disease library</h2><input id="libQ" placeholder="Search disease or symptom" style="max-width:300px" aria-label="Search disease library"></div>
+    <p class="mute small">For students: labelled cases with symptoms, cause and control.</p>
+    <div class="grid" id="lib"></div></div>
+  </section>
+
+  <!-- WEATHER -->
+  <section class="view" id="v-weather">
+   <div class="row" style="justify-content:space-between"><h1 data-t="weather">Weather</h1><div class="row"><select id="wDist" style="max-width:220px" aria-label="District"></select><button class="ghost small" id="wLoc" type="button" data-t="myLoc">Use my location</button></div></div>
+   <p id="wStat" style="margin:4px 0 8px" aria-live="polite"></p>
+   <p class="mute" data-t="wxP">Forecast for your district, with what it means for your field.</p>
+   <div class="g2">
+    <div class="card"><div class="wnow" id="wNow"></div><div class="wst" id="wSt"></div></div>
+    <div class="card"><h3 data-t="farmWx">What it means for your farm</h3><div id="wAl"></div></div>
+   </div>
+   <div class="g2">
+    <div class="card"><h3 data-t="hourly">Next 24 hours</h3><div class="hr" id="wHr"></div></div>
+    <div class="card"><h3 data-t="week">7-day forecast</h3><div id="wWk"></div></div>
+   </div>
+   <p class="note">Live forecast for the district town from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), refreshed every 30 minutes. The last forecast is saved so it still shows without internet.</p>
+  </section>
+
+  <!-- ADVISOR -->
+  <section class="view" id="v-advisor">
+   <h1 data-t="advisor">Farm advisor</h1>
+   <p class="mute" data-t="advP">Tell us your crop, stage and soil. Advice uses the local forecast.</p>
+   <div class="g2">
+    <div class="card">
+     <label for="aCrop" data-t="crop">Crop</label><select id="aCrop"></select>
+     <label for="aStage" data-t="stage">Crop stage</label><select id="aStage"></select>
+     <label for="aSoil" data-t="soil">Soil type</label><select id="aSoil"><option>Clay loam</option><option>Sandy loam</option><option>Clay</option><option>Silt loam</option></select>
+     <label for="aDist" data-t="district">District</label><select id="aDist"></select>
+     <h3 style="margin-top:16px" data-t="forecast">5-day forecast</h3>
+     <div class="fc" id="fc"></div>
+    </div>
+    <div class="card"><h3 data-t="advice">Your advice</h3><div id="adv"></div>
+     <p class="note">Doses are typical guide values. Check with your local agriculture extension officer before applying.</p></div>
+   </div>
+  </section>
+
+  <!-- MARKET -->
+  <section class="view" id="v-market">
+   <h1 data-t="market">Market prices</h1>
+   <div class="row"><select id="mCrop" style="max-width:240px" aria-label="Crop"></select><span class="note">Sample prices in taka per kg, wholesale</span></div>
+   <div class="g2" style="margin-top:16px">
+    <div class="card"><h3 id="mBest"></h3><div class="scroll"><table><thead><tr><th>Market</th><th class="n">Today</th><th class="n">Change</th></tr></thead><tbody id="mTb"></tbody></table></div></div>
+    <div class="card"><h3 data-t="trend">Last 14 days at Karwan Bazar</h3><div class="trend" id="mTr"></div><div class="row small mute" style="justify-content:space-between"><span>2 weeks ago</span><span>Today</span></div><p class="small" id="mTxt" style="margin-top:10px"></p></div>
+   </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="view" id="v-community">
+   <h1 data-t="community">Ask the community</h1>
+   <p class="mute" data-t="comP">Farmers ask. Students and experts answer.</p>
+   <div class="g2">
+    <div class="card"><h3 data-t="ask">Ask a question</h3>
+     <form id="qForm"><label for="qName">Your name</label><input id="qName" required placeholder="e.g. Karim">
+      <label for="qRole">I am a</label><select id="qRole"><option>Farmer</option><option>Student</option><option>Expert</option></select>
+      <label for="qText">Question</label><textarea id="qText" required placeholder="Describe what you see in your field"></textarea>
+      <div class="row" style="margin-top:12px"><button type="submit" data-t="post">Post question</button></div></form></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 data-t="recent">Recent questions</h3><select id="qFilter" style="max-width:170px" aria-label="Filter"><option value="all">All</option><option value="open">Unanswered</option></select></div><div id="posts"></div></div>
+   </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="view" id="v-learn">
+   <h1 data-t="learn">Learning hub</h1>
+   <p class="mute" data-t="learnP">Crop guides for students. Picture and voice guides for every farmer.</p>
+   <div class="grid" id="guides"></div>
+   <div class="card"><h2 data-t="quiz">Quick quiz</h2><div id="quiz"></div></div>
+  </section>
+
+  <!-- RECORDS -->
+  <section class="view" id="v-records">
+   <h1 data-t="records">Farm records</h1>
+   <p class="mute" data-t="recP">Log costs and sales to see your profit each season.</p>
+   <div class="kpi" id="kpi"></div>
+   <div class="g2" style="margin-top:16px">
+    <div class="card"><h3 data-t="addEntry">Add an entry</h3>
+     <form id="rForm"><div class="row"><div style="flex:1"><label for="rType">Type</label><select id="rType"><option value="cost">Cost</option><option value="sale">Sale</option></select></div>
+      <div style="flex:1"><label for="rCat">Category</label><select id="rCat"></select></div></div>
+      <label for="rNote">Note</label><input id="rNote" placeholder="e.g. 2 bags urea">
+      <div class="row"><div style="flex:1"><label for="rAmt">Amount (Tk)</label><input id="rAmt" type="number" min="1" required inputmode="numeric"></div>
+      <div style="flex:1"><label for="rDate">Date</label><input id="rDate" type="date" required></div></div>
+      <div class="row" style="margin-top:12px"><button type="submit" data-t="save">Save entry</button><button type="button" class="ghost" id="rUndo" hidden>Undo delete</button></div></form>
+     <h3 style="margin-top:18px" data-t="where">Where the money goes</h3><div id="rBars"></div></div>
+    <div class="card"><h3 data-t="log">Season log · Boro 2026–27</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Item</th><th class="n">Tk</th><th></th></tr></thead><tbody id="rTb"></tbody></table></div>
+     <p class="note">Sample entries. Your entries stay in this browser. Students could study anonymised records in a full version.</p></div>
+   </div>
+  </section>
+
+  <!-- JOBS -->
+  <section class="view" id="v-jobs">
+   <h1 data-t="jobs">Jobs and internships</h1>
+   <p class="mute" data-t="jobsP">Students find field placements. Farmers find skilled help at harvest.</p>
+   <div class="row" style="margin-bottom:14px" id="jF"></div>
+   <div class="grid" id="jobsL"></div>
+   <p class="note">Sample listings.</p>
+  </section>
+ </main>
+</div>
+<nav class="bot" id="botNav"></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem('ks_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem('ks_'+k,JSON.stringify(v))}catch(e){}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const tk=n=>'Tk '+Math.round(n).toLocaleString('en-IN');
+
+const ic={
+home:'<path d="M3 11l9-7 9 7v9H5v-9"/><path d="M10 20v-6h4v6"/>',
+diagnose:'<path d="M5 19c0-8 6-14 15-15-1 9-7 15-15 15z"/><path d="M5 19l8-8"/><circle cx="17" cy="17" r="3"/><path d="M19 19l2 2"/>',
+weather:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M9 21l1-2M14 21l1-2"/>',
+advisor:'<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/><path d="M10 20h9a3 3 0 0 0 0-6 5 5 0 0 0-9 1 3 3 0 0 0 0 5z"/>',
+market:'<path d="M3 20h18"/><path d="M6 16v-5M11 16V7M16 16v-8M21 4l-5 4-5-3-6 5"/>',
+community:'<path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/>',
+learn:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/>',
+records:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+jobs:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
+const views=['home','weather','diagnose','advisor','market','community','learn','records','jobs'];
+const L={
+en:{app:'KrishiSathi',home:'Home',weather:'Weather',wxP:'Forecast for your district, with what it means for your field.',farmWx:'What it means for your farm',hourly:'Next 24 hours',week:'7-day forecast',diagnose:'Disease check',advisor:'Farm advisor',market:'Market prices',community:'Community',learn:'Learn',records:'Records',jobs:'Jobs',
+myLoc:'Use my location',heroT:'Good afternoon, Rahim',heroP:'Boro rice · tillering stage · Bogura',todayAdv:"Today's advice",seeAll:'See all advice and why',priceSnap:'Prices at Bogura today',seeMk:'See all markets',
+diagP:'Photograph a sick leaf. Get a likely diagnosis and what to do next.',crop:'Crop',upload:'Take or choose a leaf photo',analyze:'Check this leaf',result:'Result',library:'Disease library',
+advP:'Tell us your crop, stage and soil. Advice uses the local forecast.',stage:'Crop stage',soil:'Soil type',district:'District',forecast:'5-day forecast',advice:'Your advice',
+trend:'Last 14 days at Karwan Bazar',comP:'Farmers ask. Students and experts answer.',ask:'Ask a question',post:'Post question',recent:'Recent questions',
+learnP:'Crop guides for students. Picture and voice guides for every farmer.',quiz:'Quick quiz',recP:'Log costs and sales to see your profit each season.',addEntry:'Add an entry',save:'Save entry',where:'Where the money goes',log:'Season log · Boro 2026–27',
+jobsP:'Students find field placements. Farmers find skilled help at harvest.'},
+bn:{app:'কৃষিসাথী',home:'হোম',weather:'আবহাওয়া',wxP:'আপনার জেলার পূর্বাভাস, আর মাঠের জন্য এর মানে কী।',farmWx:'আপনার খামারের জন্য করণীয়',hourly:'আগামী ২৪ ঘণ্টা',week:'৭ দিনের পূর্বাভাস',diagnose:'রোগ নির্ণয়',advisor:'কৃষি পরামর্শ',market:'বাজারদর',community:'কমিউনিটি',learn:'শিখুন',records:'হিসাব',jobs:'চাকরি',
+myLoc:'আমার অবস্থান',heroT:'শুভ অপরাহ্ন, রহিম',heroP:'বোরো ধান · কুশি পর্যায় · বগুড়া',todayAdv:'আজকের পরামর্শ',seeAll:'সব পরামর্শ ও কারণ দেখুন',priceSnap:'আজ বগুড়ার বাজারদর',seeMk:'সব বাজার দেখুন',
+diagP:'অসুস্থ পাতার ছবি তুলুন। সম্ভাব্য রোগ ও করণীয় জানুন।',crop:'ফসল',upload:'পাতার ছবি তুলুন বা বেছে নিন',analyze:'পাতা পরীক্ষা করুন',result:'ফলাফল',library:'রোগের তালিকা',
+advP:'ফসল, পর্যায় ও মাটি বলুন। পরামর্শ স্থানীয় আবহাওয়া দেখে দেওয়া হয়।',stage:'ফসলের পর্যায়',soil:'মাটির ধরন',district:'জেলা',forecast:'৫ দিনের পূর্বাভাস',advice:'আপনার পরামর্শ',
+trend:'কারওয়ান বাজারে গত ১৪ দিন',comP:'কৃষক প্রশ্ন করেন, শিক্ষার্থী ও বিশেষজ্ঞ উত্তর দেন।',ask:'প্রশ্ন করুন',post:'প্রশ্ন পোস্ট করুন',recent:'সাম্প্রতিক প্রশ্ন',
+learnP:'শিক্ষার্থীদের জন্য ফসল নির্দেশিকা, সব কৃষকের জন্য ছবি ও কণ্ঠ নির্দেশিকা।',quiz:'ছোট কুইজ',recP:'খরচ ও বিক্রি লিখুন, প্রতি মৌসুমের লাভ দেখুন।',addEntry:'নতুন হিসাব',save:'সংরক্ষণ',where:'টাকা কোথায় যায়',log:'মৌসুমের হিসাব · বোরো ২০২৬–২৭',
+jobsP:'শিক্ষার্থীরা মাঠে ইন্টার্নশিপ পান, কৃষকেরা ফসল কাটায় দক্ষ সাহায্য পান।'}};
+let lang=load('lang','en');
+
+/* ---------- nav ---------- */
+const navHtml=()=>views.map(v=>`<a href="#${v}" data-v="${v}"><svg viewBox="0 0 24 24">${ic[v]}</svg><span>${L[lang][v]}</span></a>`).join('');
+const applyLang=()=>{
+ document.documentElement.lang=lang==='bn'?'bn':'en';
+ $('sideNav').innerHTML=navHtml();$('botNav').innerHTML=navHtml();
+ document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(L[lang][k])e.textContent=L[lang][k]});
+ $('langBtn').textContent=lang==='bn'?'English':'বাংলা';
+ tiles();route();
+ document.dispatchEvent(new Event('ks:lang'));
+};
+const route=()=>{
+ const h=location.hash.slice(1);const v=views.includes(h)?h:'home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(h&&views.includes(h))window.scrollTo(0,0);
+};
+addEventListener('hashchange',route);
+$('langBtn').onclick=()=>{lang=lang==='en'?'bn':'en';store('lang',lang);applyLang()};
+
+const tileInfo={weather:'Forecast and farm alerts',diagnose:'Photo of a sick leaf',advisor:'Sowing, water, fertilizer',market:'Where to sell today',community:'Ask farmers and experts',learn:'Guides, videos, quizzes',records:'Costs, sales, profit',jobs:'Internships and harvest work'};
+const tiles=()=>{$('tiles').innerHTML=views.slice(1).map(v=>`<a class="tile" href="#${v}"><svg viewBox="0 0 24 24">${ic[v]}</svg><b>${L[lang][v]}</b><span>${tileInfo[v]}</span></a>`).join('')};
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- data ---------- */
+const crops=['Rice','Tomato','Potato','Wheat','Jute'];
+const D=[
+{c:'Rice',n:'Rice blast',bn:'ধানের ব্লাস্ট',cause:'Fungus (Magnaporthe oryzae)',sym:'Eye-shaped grey spots with brown edges on leaves; neck turns black and panicles break.',tr:['Spray tricyclazole or a strobilurin fungicide at first spots, repeat after 7–10 days','Stop extra urea while disease is active','Keep the field flooded 5–7 cm'],pr:['Grow tolerant varieties','Use balanced fertilizer with potash','Treat seed before sowing']},
+{c:'Rice',n:'Bacterial leaf blight',bn:'পাতা পোড়া রোগ',cause:'Bacterium (Xanthomonas oryzae)',sym:'Leaf tips and edges turn yellow then straw-white, with wavy margins; milky ooze in the morning.',tr:['Drain the field for a few days, then re-flood','Stop nitrogen top-dressing; apply potash','No spray cures it; remove badly hit hills'],pr:['Plant resistant varieties','Avoid cutting seedling tips at transplanting','Keep bunds and channels clean']},
+{c:'Rice',n:'Brown spot',bn:'বাদামি দাগ রোগ',cause:'Fungus (Bipolaris oryzae)',sym:'Small oval brown spots with grey centres scattered over leaves; common on poor soil.',tr:['Spray propiconazole or mancozeb if spots spread fast','Correct soil nutrition, especially potash and zinc'],pr:['Use healthy treated seed','Add organic matter to weak soils']},
+{c:'Rice',n:'Sheath blight',bn:'খোল পচা রোগ',cause:'Fungus (Rhizoctonia solani)',sym:'Grey-green oval patches on the leaf sheath near water level that grow and join up.',tr:['Spray hexaconazole or validamycin at the base of plants','Thin dense planting to let air through'],pr:['Wider spacing','Split nitrogen doses','Remove stubble after harvest']},
+{c:'Tomato',n:'Late blight',bn:'নাবি ধসা রোগ',cause:'Water mould (Phytophthora infestans)',sym:'Dark, water-soaked patches on leaves with white mould underneath in damp weather; fruit turns brown.',tr:['Spray metalaxyl + mancozeb at once, repeat every 7 days in foggy weather','Remove and destroy infected leaves'],pr:['Spray mancozeb ahead of foggy spells','Avoid overhead watering','Stake plants for airflow']},
+{c:'Tomato',n:'Early blight',bn:'আগাম ধসা রোগ',cause:'Fungus (Alternaria solani)',sym:'Brown spots with rings like a target on older lower leaves, yellowing around them.',tr:['Remove lower infected leaves','Spray mancozeb or difenoconazole every 10 days'],pr:['Crop rotation of 2–3 years','Mulch to stop soil splash']},
+{c:'Tomato',n:'Leaf curl virus',bn:'পাতা কোঁকড়ানো রোগ',cause:'Virus spread by whitefly',sym:'Leaves curl upward, small and yellow; plants stunted with few fruits.',tr:['Pull out and destroy infected plants early','Control whitefly with yellow sticky traps or imidacloprid'],pr:['Raise seedlings under net','Plant tolerant varieties']},
+{c:'Potato',n:'Late blight',bn:'আলুর নাবি ধসা',cause:'Water mould (Phytophthora infestans)',sym:'Black-brown patches spreading from leaf edges; white growth under leaves in fog; whole field can collapse in days.',tr:['Spray metalaxyl + mancozeb immediately, then every 7 days','Stop irrigation during foggy spells'],pr:['Preventive mancozeb before fog','Use certified seed tubers','Earth up ridges well']},
+{c:'Wheat',n:'Wheat blast',bn:'গমের ব্লাস্ট',cause:'Fungus (Magnaporthe oryzae Triticum)',sym:'Ears bleach white above a dark point on the stalk, grains shrivel or are absent.',tr:['Spray tebuconazole + trifloxystrobin at heading','Report to the extension office; it spreads fast'],pr:['Sow early, by late November','Use tolerant varieties and treated seed']},
+{c:'Jute',n:'Stem rot',bn:'কাণ্ড পচা রোগ',cause:'Fungus (Macrophomina phaseolina)',sym:'Black patches on the stem that girdle it; plants wilt and break.',tr:['Remove affected plants','Spray carbendazim on young plants if patches appear'],pr:['Treat seed','Avoid waterlogging at early stage']}];
+
+/* ---------- diagnose ---------- */
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+$('dCrop').innerHTML=opts(crops);$('aCrop').innerHTML=opts(['Rice','Tomato','Potato','Wheat']);$('mCrop').innerHTML=opts(['Rice (coarse)','Potato','Onion','Tomato','Wheat','Green chilli']);
+let photo=null;
+$('dFile').onchange=e=>{const f=e.target.files[0];if(!f)return;photo=f;const r=new FileReader();r.onload=()=>{$('dPrev').innerHTML=`<img alt="Your leaf photo" src="${r.result}">`};r.readAsDataURL(f)};
+const card=d=>`<h3>${esc(d.n)} <span class="mute small">${esc(d.bn)}</span></h3><p class="small"><span class="tag">${d.c}</span> <span class="tag soil">${esc(d.cause)}</span></p><p>${esc(d.sym)}</p>`;
+$('dGo').onclick=()=>{
+ if(!photo){toast('Add a leaf photo first');return}
+ const list=D.filter(d=>d.c===$('dCrop').value);const k=photo.size%list.length;const d=list[k];const conf=72+(photo.size%21);
+ const alt=list.filter((_,i)=>i!==k).slice(0,2);
+ $('dRes').innerHTML=`<p class="small mute">Likely diagnosis</p>${card(d)}
+ <div class="row small"><span>Match ${conf}%</span><div class="bar" style="flex:1"><i style="width:${conf}%"></i></div></div>
+ <h3 style="margin-top:14px">What to do now</h3><ol>${d.tr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ <h3>Prevent next season</h3><ul>${d.pr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${alt.length?`<p class="small mute">Could also be: ${alt.map(a=>esc(a.n)).join(', ')}</p>`:''}
+ <div class="row"><a href="#community"><button class="ghost small" type="button">Ask an expert to confirm</button></a></div>`;
+};
+const lib=()=>{const q=$('libQ').value.toLowerCase();$('lib').innerHTML=D.filter(d=>(d.n+d.sym+d.c+d.cause).toLowerCase().includes(q)).map(d=>`<div class="card" style="margin:0">${card(d)}<details><summary>Control</summary><ul>${d.tr.concat(d.pr).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div>`).join('')||'<p class="mute">No match.</p>'};
+$('libQ').oninput=lib;lib();
+
+/* ---------- advisor ---------- */
+const stages={Rice:['Seedbed','Transplanting','Tillering','Panicle initiation','Flowering','Ripening'],Tomato:['Seedling','Transplanting','Flowering','Fruiting'],Potato:['Planting','Emergence','Tuber forming','Maturity'],Wheat:['Sowing','Crown root','Tillering','Heading','Grain filling']};
+/* ---------- weather: live from Open-Meteo ---------- */
+// All 64 districts of Bangladesh: English name, Bangla name, latitude, longitude (district town)
+const DIST=[
+['Bagerhat','বাগেরহাট',22.6516,89.7859],['Bandarban','বান্দরবান',22.1953,92.2184],['Barguna','বরগুনা',22.0953,90.1121],['Barishal','বরিশাল',22.7010,90.3535],
+['Bhola','ভোলা',22.6859,90.6482],['Bogura','বগুড়া',24.8465,89.3773],['Brahmanbaria','ব্রাহ্মণবাড়িয়া',23.9571,91.1119],['Chandpur','চাঁদপুর',23.2333,90.6713],
+['Chapai Nawabganj','চাঁপাইনবাবগঞ্জ',24.5965,88.2776],['Chattogram','চট্টগ্রাম',22.3569,91.7832],['Chuadanga','চুয়াডাঙ্গা',23.6402,88.8418],["Cox's Bazar",'কক্সবাজার',21.4272,92.0058],
+['Cumilla','কুমিল্লা',23.4607,91.1809],['Dhaka','ঢাকা',23.8103,90.4125],['Dinajpur','দিনাজপুর',25.6217,88.6354],['Faridpur','ফরিদপুর',23.6070,89.8429],
+['Feni','ফেনী',23.0159,91.3976],['Gaibandha','গাইবান্ধা',25.3288,89.5280],['Gazipur','গাজীপুর',23.9999,90.4203],['Gopalganj','গোপালগঞ্জ',23.0050,89.8266],
+['Habiganj','হবিগঞ্জ',24.3745,91.4155],['Jamalpur','জামালপুর',24.9375,89.9372],['Jashore','যশোর',23.1664,89.2081],['Jhalokati','ঝালকাঠি',22.6406,90.1987],
+['Jhenaidah','ঝিনাইদহ',23.5450,89.1726],['Joypurhat','জয়পুরহাট',25.0968,89.0227],['Khagrachhari','খাগড়াছড়ি',23.1193,91.9847],['Khulna','খুলনা',22.8456,89.5403],
+['Kishoreganj','কিশোরগঞ্জ',24.4449,90.7766],['Kurigram','কুড়িগ্রাম',25.8072,89.6295],['Kushtia','কুষ্টিয়া',23.9013,89.1205],['Lakshmipur','লক্ষ্মীপুর',22.9447,90.8282],
+['Lalmonirhat','লালমনিরহাট',25.9923,89.2847],['Madaripur','মাদারীপুর',23.1641,90.1897],['Magura','মাগুরা',23.4855,89.4198],['Manikganj','মানিকগঞ্জ',23.8617,90.0003],
+['Meherpur','মেহেরপুর',23.7622,88.6318],['Moulvibazar','মৌলভীবাজার',24.4829,91.7774],['Munshiganj','মুন্সীগঞ্জ',23.5422,90.5305],['Mymensingh','ময়মনসিংহ',24.7471,90.4203],
+['Naogaon','নওগাঁ',24.7936,88.9318],['Narail','নড়াইল',23.1725,89.5127],['Narayanganj','নারায়ণগঞ্জ',23.6238,90.4990],['Narsingdi','নরসিংদী',23.9322,90.7151],
+['Natore','নাটোর',24.4206,89.0003],['Netrokona','নেত্রকোনা',24.8709,90.7279],['Nilphamari','নীলফামারী',25.9310,88.8560],['Noakhali','নোয়াখালী',22.8696,91.0995],
+['Pabna','পাবনা',24.0064,89.2372],['Panchagarh','পঞ্চগড়',26.3411,88.5542],['Patuakhali','পটুয়াখালী',22.3596,90.3299],['Pirojpur','পিরোজপুর',22.5841,89.9720],
+['Rajbari','রাজবাড়ী',23.7574,89.6445],['Rajshahi','রাজশাহী',24.3745,88.6042],['Rangamati','রাঙ্গামাটি',22.6533,92.1789],['Rangpur','রংপুর',25.7439,89.2752],
+['Satkhira','সাতক্ষীরা',22.7185,89.0705],['Shariatpur','শরীয়তপুর',23.2423,90.4348],['Sherpur','শেরপুর',25.0205,90.0153],['Sirajganj','সিরাজগঞ্জ',24.4534,89.7007],
+['Sunamganj','সুনামগঞ্জ',25.0715,91.3992],['Sylhet','সিলেট',24.8949,91.8687],['Tangail','টাঙ্গাইল',24.2513,89.9167],['Thakurgaon','ঠাকুরগাঁও',26.0336,88.4616]];
+const dists=Object.fromEntries(DIST.map(d=>[d[0],d]));
+const sv={
+sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#f2b705"/><g stroke="#f2b705" stroke-width="3" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.5 3.5M34.5 34.5L38 38M38 10l-3.5 3.5M13.5 34.5L10 38"/></g></svg>',
+part:'<svg viewBox="0 0 48 48"><circle cx="18" cy="18" r="9" fill="#f2b705"/><path d="M15 38h20a7 7 0 0 0 0-14 10 10 0 0 0-18.5 3A5.5 5.5 0 0 0 15 38z" fill="#dfe8ee" stroke="#9fb0bb" stroke-width="1.5"/></svg>',
+cloud:'<svg viewBox="0 0 48 48"><path d="M12 36h24a8 8 0 0 0 0-16 12 12 0 0 0-22.5 3.5A6.5 6.5 0 0 0 12 36z" fill="#c9d5dd" stroke="#8a9ba6" stroke-width="1.5"/></svg>',
+rain:'<svg viewBox="0 0 48 48"><path d="M12 30h24a8 8 0 0 0 0-16 12 12 0 0 0-22.5 3.5A6.5 6.5 0 0 0 12 30z" fill="#a9b9c4" stroke="#76899a" stroke-width="1.5"/><g stroke="#1f6fa3" stroke-width="3" stroke-linecap="round"><path d="M16 35l-2 5M24 35l-2 5M32 35l-2 5"/></g></svg>',
+storm:'<svg viewBox="0 0 48 48"><path d="M12 28h24a8 8 0 0 0 0-16 12 12 0 0 0-22.5 3.5A6.5 6.5 0 0 0 12 28z" fill="#8d9daa" stroke="#5f7180" stroke-width="1.5"/><path d="M25 28l-5 9h5l-3 8 9-11h-5l3-6z" fill="#f2b705"/></svg>',
+fog:'<svg viewBox="0 0 48 48"><path d="M14 24h20a7 7 0 0 0 0-14 10 10 0 0 0-18.5 3A5.5 5.5 0 0 0 14 24z" fill="#dfe5e8" stroke="#a3b0b6" stroke-width="1.5"/><g stroke="#a3b0b6" stroke-width="3" stroke-linecap="round"><path d="M8 30h32M12 36h26M8 42h28"/></g></svg>',
+moon:'<svg viewBox="0 0 48 48"><path d="M30 8a16 16 0 1 0 10 26A13 13 0 0 1 30 8z" fill="#e9e3c4" stroke="#b9b08a" stroke-width="1.5"/></svg>'};
+const CN={en:{sun:'Sunny',part:'Partly cloudy',cloud:'Cloudy',rain:'Rain',storm:'Thunderstorm',fog:'Fog',moon:'Clear night'},
+ bn:{sun:'রৌদ্রোজ্জ্বল',part:'আংশিক মেঘলা',cloud:'মেঘলা',rain:'বৃষ্টি',storm:'বজ্রঝড়',fog:'কুয়াশা',moon:'পরিষ্কার রাত'}};
+const cname=new Proxy({},{get:(_,k)=>CN[lang][k]||k});
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DNbn=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const DSbn=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+// WMO weather code to our icon
+const wIcon=(c,day=1)=>c<=1?(day?'sun':'moon'):c===2?'part':c===3?'cloud':c===45||c===48?'fog':c>=95?'storm':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':'cloud';
+const dName=d=>(lang==='bn'?DST[d]:d);
+const DST=Object.fromEntries(DIST.map(d=>[d[0],d[1]]));
+const WXT={en:{now:'now',hi:'High',lo:'Low',rain:'Rain chance',hum:'Humidity',wind:'Wind',uv:'UV index',dew:'Dew point',ss:'Sunset',live:'Live from Open-Meteo',upd:'updated',off:'Offline. Showing the forecast saved',load:'Loading live forecast…',fail:'Could not load the forecast. Check your connection and try again.',retry:'Try again',loc:'Use my location',today:'Today',tom:'Tomorrow'},
+ bn:{now:'এখন',hi:'সর্বোচ্চ',lo:'সর্বনিম্ন',rain:'বৃষ্টির সম্ভাবনা',hum:'আর্দ্রতা',wind:'বাতাস',uv:'ইউভি সূচক',dew:'শিশিরাঙ্ক',ss:'সূর্যাস্ত',live:'Open-Meteo থেকে সরাসরি',upd:'হালনাগাদ',off:'অফলাইন। সংরক্ষিত পূর্বাভাস দেখানো হচ্ছে',load:'সরাসরি পূর্বাভাস আসছে…',fail:'পূর্বাভাস আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।',retry:'আবার চেষ্টা',loc:'আমার অবস্থান',today:'আজ',tom:'আগামীকাল'}};
+const wt=k=>WXT[lang][k];
+const uvTxt=u=>u<3?'low':u<6?'moderate':u<8?'high':'very high';
+const hm=s=>{const [h,m]=s.slice(11,16).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+const hl=h=>(h%12||12)+(h<12?' AM':' PM');
+const WX_TTL=30*60*1000;
+const wxUrl=d=>'https://api.open-meteo.com/v1/forecast?latitude='+d[2]+'&longitude='+d[3]+'&timezone=Asia%2FDhaka&forecast_days=7'+
+ '&current=temperature_2m,relative_humidity_2m,dew_point_2m,weather_code,wind_speed_10m,is_day'+
+ '&hourly=temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,is_day'+
+ '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunset';
+// Turn the Open-Meteo answer into the shape the screens and the advisor use
+const parseWx=(d,j)=>{
+ const H=j.hourly,Dy=j.daily,C=j.current,R=Math.round;
+ const days=Dy.time.map((t,i)=>{const [y,m,dd]=t.split('-').map(Number);const dt=new Date(y,m-1,dd);
+  const hs=H.relative_humidity_2m.slice(i*24,i*24+24).filter(x=>x!=null);const hum=hs.length?R(hs.reduce((a,b)=>a+b,0)/hs.length):null,humMax=hs.length?Math.max(...hs):null;
+  const nm=i===0?wt('today'):i===1?wt('tom'):(lang==='bn'?DNbn:DN)[dt.getDay()];
+  return{i,dt,name:nm,sh:lang==='bn'?DSbn[dt.getDay()]:DN[dt.getDay()].slice(0,3),ic:wIcon(Dy.weather_code[i]),hi:R(Dy.temperature_2m_max[i]),lo:R(Dy.temperature_2m_min[i]),
+   rain:Dy.precipitation_probability_max[i]??0,wind:R(Dy.wind_speed_10m_max[i]),hum,humMax,uv:Dy.uv_index_max[i],ss:Dy.sunset[i]}});
+ let k=H.time.findIndex(t=>t>=C.time.slice(0,13));if(k<0)k=0;
+ const hrs=[];for(let i=k;i<k+24&&i<H.time.length;i+=3){const h=+H.time[i].slice(11,13);hrs.push({l:hl(h),t:R(H.temperature_2m[i]),ic:wIcon(H.weather_code[i],H.is_day[i]),p:H.precipitation_probability[i]??0})}
+ const uv=R(days[0].uv??0);
+ return{d,days,hrs,ss:hm(days[0].ss),now:{t:R(C.temperature_2m),ic:wIcon(C.weather_code,C.is_day),hum:R(C.relative_humidity_2m),wind:R(C.wind_speed_10m),uv,dew:R(C.dew_point_2m)}};
+};
+const wxCache=d=>load('wx_'+d,null);
+const wxFly={};
+const getWx=async(d,force)=>{
+ const c=wxCache(d);
+ if(c&&!force&&Date.now()-c.at<WX_TTL)return{j:c.j,at:c.at,live:true};
+ try{const r=await(wxFly[d]||(wxFly[d]=fetch(wxUrl(dists[d])).finally(()=>setTimeout(()=>delete wxFly[d],0)))).then(x=>x.clone());if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();store('wx_'+d,{at:Date.now(),j});return{j,at:Date.now(),live:true}}
+ catch(e){if(c)return{j:c.j,at:c.at,live:false};throw e}
+};
+const wxAlerts=w=>{const a=[],ds=w.days;
+ const wet=ds.find(x=>x.rain>=50);
+ if(wet)a.push(['bad','rain',`Rain likely ${wet.name} (${wet.rain}%)`,`Don't apply urea or spray the day before or on ${wet.name}; rain washes it off. Skip irrigation that week if the field holds water.`]);
+ const fogs=ds.filter(x=>x.ic==='fog'||x.hum>=85||(x.humMax>=90&&x.lo<=18)).map(x=>x.sh);
+ if(fogs.length)a.push(['warn','fog',`Fog or heavy dew nights: ${fogs.join(', ')}`,'These are late blight days for potato and tomato, and blast days for rice. Spray protective fungicide before them and scout at sunrise.']);
+ const win=ds.filter(x=>x.rain<=30&&x.wind<=12&&x.ic!=='fog'&&x.ic!=='storm').map(x=>x.name);
+ if(win.length)a.push(['','sun',`Best spray days: ${win.slice(0,3).join(', ')}`,'Low wind and dry leaves. Spray after the dew dries, between 9 and 11 AM.']);
+ const storm=ds.find(x=>x.ic==='storm');
+ if(storm)a.push(['bad','storm',`Thunderstorm possible ${storm.name}`,'Secure young plants and keep drains open so fields do not waterlog. Do not work in open fields during lightning.']);
+ const hot=ds.find(x=>x.hi>=36);
+ if(hot)a.push(['warn','sun',`Heat ${hot.name}, high ${hot.hi}°C`,'Irrigate in the evening and keep a thin water layer in rice at flowering. Heat at flowering causes empty grains.']);
+ const cold=ds.find(x=>x.lo<=11);
+ if(cold)a.push(['warn','moon',`Cold night ${cold.name}, low ${cold.lo}°C`,'Cover rice seedbeds with clear polythene overnight and keep 2–3 cm water in the bed.']);
+ const dry=ds.slice(0,4).every(x=>x.rain<40);
+ a.push(['',dry?'sun':'cloud',dry?'No useful rain for the next 4 days':'Some rain coming',dry?'Keep to your irrigation schedule; fields will not be topped up by rain.':'Check field water before irrigating to save fuel.']);
+ return a};
+let wxReq=0;
+const drawWx=(w,meta)=>{
+ const d=w.d,n=w.now,d0=w.days[0];
+ const when=new Date(meta.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('wStat').innerHTML=meta.live?`<span class="tag">● ${wt('live')}</span> <span class="small mute">${wt('upd')} ${when}</span>`:`<span class="tag sun">${wt('off')} ${new Date(meta.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>`;
+ $('wNow').innerHTML=`${sv[n.ic]}<div><p class="small mute">${esc(dName(d))} · ${wt('now')}</p><div class="t">${n.t}°</div><p>${cname[n.ic]} · ${wt('hi')} ${d0.hi}° · ${wt('lo')} ${d0.lo}°</p></div>`;
+ $('wSt').innerHTML=[[wt('rain'),d0.rain+'%'],[wt('hum'),n.hum+'%'],[wt('wind'),n.wind+' km/h'],[wt('uv'),n.uv+' '+uvTxt(n.uv)],[wt('dew'),n.dew+'°'],[wt('ss'),w.ss]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ const mx=Math.max(...w.hrs.map(x=>x.t)),mn=Math.min(...w.hrs.map(x=>x.t))-3;
+ $('wHr').innerHTML=w.hrs.map(x=>`<div title="${wt('rain')} ${x.p}%">${sv[x.ic]}<b>${x.t}°</b><i style="height:${((x.t-mn)/Math.max(1,mx-mn)*70).toFixed(0)}px"></i><span>${x.l}</span></div>`).join('');
+ const lo=Math.min(...w.days.map(x=>x.lo)),hi=Math.max(...w.days.map(x=>x.hi)),sp=Math.max(1,hi-lo);
+ $('wWk').innerHTML=w.days.map(x=>`<div class="day"><b>${x.i<2?x.name:x.sh}</b>${sv[x.ic]}<span class="mute">${x.lo}°</span><div class="rng"><i style="left:${(x.lo-lo)/sp*100}%;right:${(hi-x.hi)/sp*100}%"></i></div><span>${x.hi}°</span><span class="rain">${x.rain}%</span></div>`).join('');
+ $('wAl').innerHTML=wxAlerts(w).map(x=>`<div class="alert ${x[0]}">${sv[x[1]]}<div><b>${esc(x[2])}</b><p class="small" style="margin:2px 0 0">${esc(x[3])}</p></div></div>`).join('');
+ $('heroWx').innerHTML=`${sv[n.ic]}<div><b>${n.t}°</b><br><span class="small">${cname[n.ic]} · ${esc(dName(d))}</span></div><div class="small">${wt('rain')} ${d0.rain}%<br>${wt('hum')} ${n.hum}%</div><div class="small">${wt('wind')} ${n.wind} km/h<br>${wt('ss')} ${w.ss}</div>`;
+ $('fc').innerHTML=w.days.slice(0,5).map(f=>`<div>${f.sh}<b>${f.hi}°</b><span class="small">${f.lo}° · ${f.rain}%</span></div>`).join('');
+ fc=w.days;if($('aStage').value)advise();
+};
+const renderWx=async(force)=>{
+ const d=$('wDist').value;store('dist',d);if($('aDist').value!==d)$('aDist').value=d;
+ const id=++wxReq;const c=wxCache(d);
+ if(c)drawWx(parseWx(d,c.j),{at:c.at,live:Date.now()-c.at<WX_TTL});
+ else{$('wStat').innerHTML=`<span class="small mute">${wt('load')}</span>`;$('heroWx').innerHTML=`<span class="small">${wt('load')}</span>`}
+ try{const r=await getWx(d,force);if(id!==wxReq)return;drawWx(parseWx(d,r.j),r)}
+ catch(e){if(id!==wxReq)return;$('wStat').innerHTML=`<span class="tag sun">${wt('fail')}</span> <button class="small ghost" id="wRetry">${wt('retry')}</button>`;$('wRetry').onclick=()=>renderWx(true);
+  if(!c)$('heroWx').innerHTML=`<span class="small">${wt('fail')}</span>`}
+};
+const distOpts=()=>{const v=$('wDist').value;const h=DIST.map(d=>`<option value="${esc(d[0])}">${esc(lang==='bn'?d[1]:d[0])}</option>`).join('');$('wDist').innerHTML=h;$('aDist').innerHTML=h;if(v){$('wDist').value=v;$('aDist').value=v}};
+distOpts();
+$('wDist').value=dists[load('dist','Bogura')]?load('dist','Bogura'):'Bogura';
+let fc=[];
+$('fc').insertAdjacentHTML('afterend','<p class="note" style="margin-top:6px">High, low and rain chance. <a href="#weather">Full forecast</a></p>');
+$('wDist').onchange=()=>renderWx();
+document.addEventListener('ks:lang',()=>{distOpts();renderWx()});
+$('wLoc').onclick=()=>{
+ if(!navigator.geolocation){toast('Location is not available on this device');return}
+ navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:o}=p.coords;let b=DIST[0],bd=1e9;
+  for(const d of DIST){const x=(d[3]-o)*Math.cos(a*Math.PI/180),y=d[2]-a,s=x*x+y*y;if(s<bd){bd=s;b=d}}
+  $('wDist').value=b[0];renderWx();toast(dName(b[0]))},()=>toast('Location permission was not given'),{timeout:10000,maximumAge:3600000})};
+addEventListener('online',()=>renderWx(true));
+setInterval(()=>{if(!document.hidden)renderWx()},WX_TTL);
+
+const setStages=()=>{$('aStage').innerHTML=opts(stages[$('aCrop').value]);if($('aCrop').value==='Rice')$('aStage').value='Tillering';advise()};
+const advise=()=>{
+ const c=$('aCrop').value,s=$('aStage').value,soil=$('aSoil').value,t=[];
+ const sandy=soil==='Sandy loam';
+ const wetD=fc.find(x=>x.rain>=50),wetN=wetD?wetD.name:'';
+ if(c==='Rice'){
+  if(s==='Tillering')t.push(['Top-dress urea: about 1st split, 10–12 kg per bigha','Tillering is when rice builds the tillers that carry grain, so nitrogen now raises yield most. Splitting urea cuts losses to water.']);
+  if(s==='Panicle initiation')t.push(['Last urea split now, then stop nitrogen','Nitrogen after this point makes leafy plants that lodge and attract blast.']);
+  t.push([sandy?'Irrigate every 3–4 days, keep 3–5 cm water':'Keep 3–5 cm water; let it dry for 1–2 days before re-flooding (AWD)', sandy?'Sandy loam drains fast, so the field dries quicker than heavy soils.':'Alternate wetting and drying saves about a quarter of irrigation water without cutting yield on heavier soils.']);
+  t.push(['Scout for blast at sunrise twice a week','Night lows of 12–15°C with dew in the forecast are the conditions the blast fungus likes.',1]);
+ }else if(c==='Potato'||c==='Tomato'){
+  t.push([wetD?`Spray mancozeb before ${wetN}`:'Spray mancozeb this week',(wetD?`${wetN} shows a ${wetD.rain}% rain chance with cool nights.`:'Cool, humid nights are forecast.')+' Late blight spreads in exactly these damp, cool spells, and the spray only protects leaves it covers before infection.',1]);
+  t.push([sandy?'Water lightly every 5–6 days':'Water every 8–10 days, in furrows not over leaves','Wet leaves stay wet overnight in winter and invite blight; furrow watering keeps them dry.']);
+  if(s==='Tuber forming'||s==='Fruiting')t.push(['Side-dress potash (MoP)','Potash at this stage fills tubers and fruit and toughens skins for storage.']);
+ }else{
+  t.push(['Give the first irrigation at crown root stage, about 20 days after sowing','This is the most water-sensitive stage of wheat. Missing it cuts yield more than missing any later irrigation.']);
+  if(s==='Heading')t.push(['Protective spray against wheat blast at heading','Warm, humid spells during heading allow blast. A spray at heading is the window that works.',1]);
+ }
+ if(wetD)t.push([`Hold fertilizer and spray on ${wetN}`,'Rain within a day of applying washes urea and sprays off the field, wasting money.']);
+ $('adv').innerHTML=t.map(x=>`<div class="tip ${x[2]?'warn':''}"><b>${esc(x[0])}</b><details><summary>Why?</summary><p class="small">${esc(x[1])}</p></details></div>`).join('');
+};
+['aCrop'].forEach(i=>$(i).onchange=setStages);['aStage','aSoil'].forEach(i=>$(i).onchange=advise);$('aDist').onchange=()=>{$('wDist').value=$('aDist').value;renderWx()};
+renderWx();setStages();
+
+/* ---------- market ---------- */
+const mkts=['Karwan Bazar, Dhaka','Bogura','Rajshahi','Jashore','Mymensingh'];
+const base={'Rice (coarse)':52,'Potato':28,'Onion':78,'Tomato':45,'Wheat':40,'Green chilli':95};
+const seed=(s)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
+const priceRows=c=>mkts.map(m=>{const h=seed(c+m);const p=base[c]*(0.88+(h%25)/100);const ch=((h%13)-6)/2;return{m,p:Math.round(p),ch}});
+const market=()=>{
+ const c=$('mCrop').value,rows=priceRows(c);const best=rows.reduce((a,b)=>b.p>a.p?b:a);
+ $('mBest').textContent=`Best price today: ${best.m} at Tk ${best.p}/kg`;
+ $('mTb').innerHTML=rows.map(r=>`<tr${r===best?' style="font-weight:700"':''}><td>${r.m}</td><td class="n">Tk ${r.p}</td><td class="n ${r.ch>=0?'up':'dn'}">${r.ch>=0?'+':''}${r.ch.toFixed(1)}</td></tr>`).join('');
+ const h=seed(c);const tr=Array.from({length:14},(_,i)=>base[c]*(0.85+((h*(i+3))%17)/100+i*0.006));
+ const mx=Math.max(...tr),mn=Math.min(...tr)*0.9;
+ $('mTr').innerHTML=tr.map(v=>`<div style="height:${((v-mn)/(mx-mn)*100).toFixed(0)}%" title="Tk ${v.toFixed(0)}"></div>`).join('');
+ const d=tr[13]-tr[0];
+ $('mTxt').textContent=`${c} is ${d>=0?'up':'down'} Tk ${Math.abs(d).toFixed(1)} per kg over two weeks at Karwan Bazar. ${d>=0?'If you can store safely, prices are rising.':'Prices are easing, so selling soon may be better.'}`;
+};
+$('mCrop').onchange=market;market();
+$('snap').innerHTML=['Rice (coarse)','Potato','Onion'].map(c=>{const r=priceRows(c)[1];return`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${c}</span><span><b>Tk ${r.p}</b> <span class="${r.ch>=0?'up':'dn'} small">${r.ch>=0?'+':''}${r.ch.toFixed(1)}</span></span></div>`}).join('');
+
+/* ---------- community ---------- */
+const seedPosts=[
+{id:1,n:'Abdul Karim',r:'Farmer',t:'My potato leaves have black patches since the fog started. Some plants are drying from the top. What should I do?',v:7,a:[{n:'Dr. Nasreen Akter',r:'Expert',t:'This sounds like late blight. Spray metalaxyl + mancozeb today and repeat in 7 days. Stop irrigation until the fog clears.'},{n:'Tanvir, BAU student',r:'Student',t:'Check the underside of the leaf in the morning. White fuzzy growth confirms late blight.'}]},
+{id:2,n:'Rokeya Begum',r:'Farmer',t:'Rice seedlings in my seedbed are turning yellow. It has been very cold at night.',v:4,a:[{n:'Mitu, SAU student',r:'Student',t:'Cold injury is common now. Cover the seedbed with clear polythene at night and remove it in the morning. Keep 2–3 cm water in the bed.'}]},
+{id:3,n:'Jamal Uddin',r:'Farmer',t:'Is it too late to sow wheat in Rajshahi in the third week of December?',v:2,a:[]}];
+let posts=load('posts',seedPosts);
+const badge=r=>`<span class="tag ${r==='Expert'?'sun':r==='Student'?'':'soil'}">${r}</span>`;
+const renderPosts=()=>{
+ const f=$('qFilter').value;const list=posts.filter(p=>f==='all'||!p.a.length).sort((a,b)=>b.v-a.v);
+ $('posts').innerHTML=list.map(p=>`<div class="post"><div class="row"><b>${esc(p.n)}</b>${badge(esc(p.r))}</div><p style="margin-top:4px">${esc(p.t)}</p>
+ ${p.a.map(a=>`<div class="ans"><div class="row"><b>${esc(a.n)}</b>${badge(esc(a.r))}</div>${esc(a.t)}</div>`).join('')}
+ <div class="row" style="margin-top:8px"><button class="vote" data-up="${p.id}">Helpful · ${p.v}</button><button class="ghost small" data-ans="${p.id}">Answer</button></div>
+ <form class="aForm" data-f="${p.id}" hidden style="margin-top:8px"><input id="aN${p.id}" placeholder="Your name" required aria-label="Your name"><select id="aR${p.id}" style="margin-top:6px" aria-label="Role"><option>Student</option><option>Expert</option><option>Farmer</option></select><textarea id="aT${p.id}" required placeholder="Your answer" style="margin-top:6px" aria-label="Answer"></textarea><button class="small" style="margin-top:6px">Post answer</button></form></div>`).join('')||'<p class="mute">Every question has an answer. Nice work.</p>';
+};
+$('posts').onclick=e=>{const u=e.target.dataset.up,a=e.target.dataset.ans;
+ if(u){const p=posts.find(x=>x.id==u);p.v++;store('posts',posts);renderPosts()}
+ if(a){const f=document.querySelector(`[data-f="${a}"]`);f.hidden=!f.hidden}};
+$('posts').onsubmit=e=>{e.preventDefault();const id=e.target.dataset.f;const p=posts.find(x=>x.id==id);
+ p.a.push({n:$('aN'+id).value.trim(),r:$('aR'+id).value,t:$('aT'+id).value.trim()});store('posts',posts);renderPosts();toast('Answer posted')};
+$('qFilter').onchange=renderPosts;
+$('qForm').onsubmit=e=>{e.preventDefault();posts.unshift({id:Date.now(),n:$('qName').value.trim(),r:$('qRole').value,t:$('qText').value.trim(),v:0,a:[]});store('posts',posts);$('qText').value='';renderPosts();toast('Question posted')};
+renderPosts();
+
+/* ---------- learn ---------- */
+const guides=[
+{t:'Alternate wetting and drying in rice',k:'Guide · 6 min',s:'Save irrigation water: let the field dry until water is 15 cm below the soil surface in a pipe, then re-flood to 5 cm.',for:'Students and farmers'},
+{t:'Spotting late blight early',k:'Picture guide',s:'Look for dark water-soaked patches on leaf edges after foggy nights. Check under leaves for white mould in the morning.',for:'Farmers'},
+{t:'Soil testing and fertilizer doses',k:'Course · 4 lessons',s:'How to take a soil sample, read a soil test report, and turn it into a urea, TSP and MoP plan.',for:'Students'},
+{t:'Safe pesticide use',k:'Voice guide',s:'Wear a mask and gloves. Never spray against the wind. Wash hands before eating. Keep empty bottles away from ponds.',for:'Farmers'},
+{t:'Integrated pest management basics',k:'Course · 5 lessons',s:'Use resistant varieties, perches for birds, light traps and sprays only above threshold.',for:'Students'},
+{t:'Storing potatoes without cold storage',k:'Video · 4 min',s:'Cure tubers in shade for two weeks, sort out damaged ones, and store in a cool, dark, airy room on a raised floor.',for:'Farmers'}];
+$('guides').innerHTML=guides.map((g,i)=>`<div class="card" style="margin:0"><p class="row"><span class="tag">${g.k}</span><span class="small mute">${g.for}</span></p><h3>${g.t}</h3><p class="small">${g.s}</p><button class="ghost small" data-say="${i}">Listen</button></div>`).join('');
+$('guides').onclick=e=>{const i=e.target.dataset.say;if(i==null)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(guides[i].t+'. '+guides[i].s);u.lang=lang==='bn'?'bn-BD':'en-US';speechSynthesis.speak(u);toast('Playing voice guide')}catch(err){toast('Voice is not available on this device')}};
+const Q=[
+{q:'At which rice stage does nitrogen top-dressing raise yield most?',o:['Seedbed','Tillering','Ripening'],a:1,w:'Tillering builds the tillers that carry grain.'},
+{q:'Which weather most favours late blight in potato?',o:['Hot and dry','Cool, foggy and damp','Windy and sunny'],a:1,w:'The blight water mould spreads on wet leaves in cool fog.'},
+{q:'What does the K in NPK stand for?',o:['Potassium','Calcium','Nitrogen'],a:0,w:'K is potassium, supplied as muriate of potash (MoP).'},
+{q:'Leaf curl in tomato is spread by…',o:['Aphids','Whitefly','Rain splash'],a:1,w:'Whitefly carries the tomato leaf curl virus.'}];
+let qi=0,score=0;
+const quiz=()=>{if(qi>=Q.length){$('quiz').innerHTML=`<p class="big">${score} / ${Q.length}</p><p>Quiz done.</p><button id="qAgain">Try again</button>`;$('qAgain').onclick=()=>{qi=0;score=0;quiz()};return}
+ const x=Q[qi];$('quiz').innerHTML=`<p class="small mute">Question ${qi+1} of ${Q.length}</p><h3>${x.q}</h3>${x.o.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}<p id="qWhy" class="small"></p>`};
+$('quiz').onclick=e=>{const o=e.target.dataset.o;if(o==null||$('quiz').dataset.lock)return;const x=Q[qi];const btns=$('quiz').querySelectorAll('.opt');
+ btns[x.a].classList.add('ok');if(+o!==x.a)btns[o].classList.add('no');else score++;
+ $('qWhy').textContent=(+o===x.a?'Correct. ':'Not quite. ')+x.w;$('quiz').dataset.lock=1;
+ setTimeout(()=>{delete $('quiz').dataset.lock;qi++;quiz()},1800)};
+quiz();
+
+/* ---------- records ---------- */
+const cats={cost:['Seed','Fertilizer','Pesticide','Irrigation','Labour','Land rent','Other'],sale:['Crop sale','Straw sale','Other']};
+const seedRec=[
+{id:1,d:'2026-11-20',ty:'cost',c:'Seed',no:'BRRI dhan 89, 8 kg',a:640},
+{id:2,d:'2026-11-28',ty:'cost',c:'Labour',no:'Seedbed preparation',a:1500},
+{id:3,d:'2026-12-05',ty:'cost',c:'Land rent',no:'1 bigha, season',a:6000},
+{id:4,d:'2026-12-10',ty:'cost',c:'Fertilizer',no:'TSP and MoP basal',a:1850},
+{id:5,d:'2026-12-12',ty:'cost',c:'Labour',no:'Transplanting, 4 people',a:2800},
+{id:6,d:'2026-12-15',ty:'cost',c:'Irrigation',no:'Shallow tube well, first month',a:1200}];
+let rec=load('rec',seedRec),undo=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const setCats=()=>{$('rCat').innerHTML=opts(cats[$('rType').value])};
+$('rType').onchange=setCats;setCats();$('rDate').value=today();
+const records=()=>{
+ const cost=rec.filter(r=>r.ty==='cost').reduce((s,r)=>s+r.a,0),sale=rec.filter(r=>r.ty==='sale').reduce((s,r)=>s+r.a,0),p=sale-cost;
+ const expYield=22*1100;
+ $('kpi').innerHTML=`<div><span class="small">Spent so far</span><p class="big">${tk(cost)}</p></div><div><span class="small">Sales so far</span><p class="big">${tk(sale)}</p></div><div class="${p<0?'loss':''}"><span class="small">Profit so far</span><p class="big">${tk(p)}</p><span class="small">At about 22 maund per bigha and Tk 1,100 per maund, expected harvest value is ${tk(expYield)}.</span></div>`;
+ const by={};rec.filter(r=>r.ty==='cost').forEach(r=>by[r.c]=(by[r.c]||0)+r.a);const mx=Math.max(1,...Object.values(by));
+ $('rBars').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span style="text-align:right">${tk(v)}</span></div>`).join('')||'<p class="mute small">No costs yet.</p>';
+ $('rTb').innerHTML=[...rec].sort((a,b)=>b.d.localeCompare(a.d)).map(r=>`<tr><td>${new Date(r.d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</td><td>${esc(r.c)}<br><span class="small mute">${esc(r.no)}</span></td><td class="n ${r.ty==='sale'?'up':''}">${r.ty==='sale'?'+':'−'}${Math.round(r.a).toLocaleString('en-IN')}</td><td><button class="ghost small" data-del="${r.id}" aria-label="Delete entry">Delete</button></td></tr>`).join('');
+};
+$('rTb').onclick=e=>{const id=e.target.dataset.del;if(!id)return;undo=rec.find(r=>r.id==id);rec=rec.filter(r=>r.id!=id);store('rec',rec);$('rUndo').hidden=false;records()};
+$('rUndo').onclick=()=>{if(undo){rec.push(undo);undo=null;store('rec',rec);records()}$('rUndo').hidden=true};
+$('rForm').onsubmit=e=>{e.preventDefault();rec.push({id:Date.now(),d:$('rDate').value,ty:$('rType').value,c:$('rCat').value,no:$('rNote').value.trim(),a:+$('rAmt').value});store('rec',rec);$('rAmt').value='';$('rNote').value='';records();toast('Entry saved')};
+records();
+
+/* ---------- jobs ---------- */
+const jobs=[
+{t:'Field internship, rice research farm',w:'Gazipur',ty:'Internship',p:'Tk 8,000 / month stipend',d:'3 months, Jan–Mar. Help run variety trials and record data. Final-year agriculture students.'},
+{t:'Harvest helpers, Boro rice',w:'Bogura',ty:'Harvest work',p:'Tk 700 / day + lunch',d:'10 people for 2 weeks in late April. Machine operators welcome.'},
+{t:'Soil sampling assistant',w:'Rajshahi',ty:'Part-time',p:'Tk 600 / day',d:'Weekends in January. Collect and label soil samples from 40 farms.'},
+{t:'Potato storage trainee',w:'Munshiganj',ty:'Internship',p:'Tk 6,000 / month',d:'Learn cold store management and grading. 2 months.'},
+{t:'Vegetable farm supervisor',w:'Jashore',ty:'Full-time',p:'Tk 18,000 / month',d:'Manage 5 acres of tomato and chilli with drip irrigation. Diploma or BSc in agriculture.'},
+{t:'Mango orchard pruning team',w:'Chapainawabganj',ty:'Harvest work',p:'Tk 650 / day',d:'Two weeks in February. Pruning and spraying.'}];
+let jf='All';let applied=load('applied',[]);
+const jobsR=()=>{
+ $('jF').innerHTML=['All','Internship','Harvest work','Part-time','Full-time'].map(x=>`<button class="small ${x===jf?'':'ghost'}" data-jf="${x}">${x}</button>`).join('');
+ $('jobsL').innerHTML=jobs.map((j,i)=>({j,i})).filter(({j})=>jf==='All'||j.ty===jf).map(({j,i})=>`<div class="card" style="margin:0"><p class="row"><span class="tag ${j.ty==='Harvest work'?'soil':''}">${j.ty}</span><span class="small mute">${j.w}</span></p><h3>${j.t}</h3><p class="small">${j.d}</p><p><b>${j.p}</b></p>${applied.includes(i)?'<span class="tag sun">Interest sent</span>':`<button class="small" data-ap="${i}">I'm interested</button>`}</div>`).join('');
+};
+$('jF').onclick=e=>{if(e.target.dataset.jf){jf=e.target.dataset.jf;jobsR()}};
+$('jobsL').onclick=e=>{const i=e.target.dataset.ap;if(i==null)return;applied.push(+i);store('applied',applied);jobsR();toast('Saved. In the full app the poster would be notified.')};
+jobsR();
+
+applyLang();
+
+/* ---------- app install + offline ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false});
+$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('instBtn').hidden=true};
+addEventListener('appinstalled',()=>{$('instBtn').hidden=true;toast('KrishiSathi installed')});
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
