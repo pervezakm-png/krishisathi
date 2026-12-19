@@ -1,6 +1,6 @@
 // KrishiSathi service worker: keeps the app working offline.
 // The weather itself is saved by the page (localStorage), so API calls always go to the network.
-const VERSION = 'ks-v2';
+const VERSION = 'ks-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

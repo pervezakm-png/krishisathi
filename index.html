@@ -276,6 +276,15 @@ nav.bot{display:none}
   <section class="view" id="v-jobs">
    <h1 data-t="jobs">Jobs and internships</h1>
    <p class="mute" data-t="jobsP">Students find field placements. Farmers find skilled help at harvest.</p>
+   <div class="card" id="bdj" style="border:2px dashed var(--sun)">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Agriculture jobs from Bdjobs.com</h2><span class="tag sun">DEMO PREVIEW</span></div>
+    <p class="small" style="margin-top:8px"><b>This is a demo.</b> The listings below are made-up samples that show how agriculture jobs from Bdjobs.com could appear in KrishiSathi once Bdjobs gives permission. They are not real job posts. Bdjobs.com is not connected to this app.</p>
+    <p class="small mute">Planned: updated automatically every day from the Bdjobs "Agro (Plant/Animal/Fisheries)" category · every job shows its source and opens on Bdjobs.com to apply.</p>
+    <div class="row" style="margin:6px 0 12px" id="bdjF"></div>
+    <div class="grid" id="bdjL"></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="small mute" id="bdjN"></span><a href="https://www.bdjobs.com/" target="_blank" rel="noopener"><button class="ghost small" type="button">Browse all jobs on Bdjobs.com</button></a></div>
+   </div>
+   <h2 style="margin-top:8px">Local jobs and internships</h2>
    <div class="row" style="margin-bottom:14px" id="jF"></div>
    <div class="grid" id="jobsL"></div>
    <p class="note">Sample listings.</p>
@@ -759,6 +768,26 @@ const jobsR=()=>{
 $('jF').onclick=e=>{if(e.target.dataset.jf){jf=e.target.dataset.jf;jobsR()}};
 $('jobsL').onclick=e=>{const i=e.target.dataset.ap;if(i==null)return;applied.push(+i);store('applied',applied);jobsR();toast('Saved. In the full app the poster would be notified.')};
 jobsR();
+/* demo: how licensed Bdjobs agriculture listings would look (sample data only) */
+const BDJ=[
+{t:'Agronomist (Field Crops)',co:'Sample Seed Company Ltd.',loc:'Bogura',ty:'Full-time',ex:'1–3 years',ed:'BSc in Agriculture',sal:'Tk 30,000–40,000',dl:7,cat:'Crops'},
+{t:'Territory Sales Officer – Fertilizer',co:'Sample Agro Inputs Ltd.',loc:'Rangpur',ty:'Full-time',ex:'2 years',ed:'BSc Ag / BBA',sal:'Negotiable',dl:10,cat:'Sales'},
+{t:'Veterinary Surgeon (Dairy Farm)',co:'Sample Dairy Farms',loc:'Sirajganj',ty:'Full-time',ex:'1 year',ed:'DVM',sal:'Tk 35,000',dl:5,cat:'Livestock'},
+{t:'Fisheries Officer – Hatchery',co:'Sample Aqua Ltd.',loc:'Mymensingh',ty:'Full-time',ex:'Fresh graduates welcome',ed:'BSc in Fisheries',sal:'Tk 25,000–30,000',dl:12,cat:'Fisheries'},
+{t:'Field Research Assistant (Rice Trials)',co:'Sample Research Project',loc:'Gazipur',ty:'Contract',ex:'0–1 year',ed:'BSc in Agriculture',sal:'Tk 28,000',dl:3,cat:'Research'},
+{t:'Feed Mill Quality Control Executive',co:'Sample Feeds Ltd.',loc:'Chattogram',ty:'Full-time',ex:'2–4 years',ed:'BSc in Animal Science / Chemistry',sal:'Negotiable',dl:9,cat:'Livestock'},
+{t:'Agriculture Extension Facilitator',co:'Sample Development NGO',loc:'Satkhira',ty:'Project',ex:'2 years',ed:'Diploma / BSc in Agriculture',sal:'Tk 32,000',dl:14,cat:'Crops'},
+{t:'Internship – Agribusiness Marketing',co:'Sample Agro Foods Ltd.',loc:'Dhaka',ty:'Internship',ex:'Students',ed:'Final-year BSc Ag / Agribusiness',sal:'Tk 10,000 stipend',dl:6,cat:'Sales'}];
+let bf='All';
+const bdjR=()=>{const cats=['All',...new Set(BDJ.map(j=>j.cat))];
+ $('bdjF').innerHTML=cats.map(c=>`<button class="small ${c===bf?'':'ghost'}" data-bf="${c}">${c}</button>`).join('');
+ const list=BDJ.filter(j=>bf==='All'||j.cat===bf);
+ $('bdjL').innerHTML=list.map(j=>{const d=new Date();d.setDate(d.getDate()+j.dl);
+  return `<div class="card" style="margin:0"><p class="row"><span class="tag">${j.ty}</span><span class="tag soil">${j.cat}</span><span class="tag sun">Sample</span></p><h3>${esc(j.t)}</h3><p class="small" style="margin:0"><b>${esc(j.co)}</b> · ${esc(j.loc)}</p>
+  <p class="small mute" style="margin:6px 0">Education: ${esc(j.ed)}<br>Experience: ${esc(j.ex)}<br>Salary: ${esc(j.sal)}<br>Deadline: ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p>
+  <div class="row" style="justify-content:space-between"><span class="small mute">Source: Bdjobs.com</span><a href="https://www.bdjobs.com/" target="_blank" rel="noopener"><button class="small" type="button">Apply on Bdjobs.com</button></a></div></div>`}).join('');
+ $('bdjN').textContent=`Showing ${list.length} sample jobs · demo data`};
+$('bdjF').onclick=e=>{if(e.target.dataset.bf){bf=e.target.dataset.bf;bdjR()}};bdjR();
 
 applyLang();
 
