@@ -11,6 +11,7 @@ works offline, and can be packaged for the Google Play Store as a Trusted Web Ac
 | Weather (all 64 districts) | **Live** from [Open-Meteo](https://open-meteo.com/), refreshed every 30 min, saved for offline use |
 | Farm advisor | Uses the live forecast (rain, fog, cold, heat) |
 | Weather farm alerts | Live: rain, fog and heavy-dew nights, best spray days, storms, heat, cold nights |
+| Crops | 14: rice, wheat, maize, potato, tomato, brinjal, chilli, onion, mustard, lentil, jute, cauliflower/cabbage, mango, banana (30 diseases and pests) |
 | Disease check | Simulated result (needs a trained leaf-image model) |
 | Market prices | Sample (next: daily prices from DAM) |
 | Community Q&A, jobs | Sample, saved in the browser only (next: shared database) |

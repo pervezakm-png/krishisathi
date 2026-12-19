@@ -342,7 +342,8 @@ const tiles=()=>{$('tiles').innerHTML=views.slice(1).map(v=>`<a class="tile" hre
 $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 
 /* ---------- data ---------- */
-const crops=['Rice','Tomato','Potato','Wheat','Jute'];
+const CROPBN={Rice:'ধান',Wheat:'গম',Maize:'ভুট্টা',Potato:'আলু',Tomato:'টমেটো',Brinjal:'বেগুন',Chilli:'মরিচ',Onion:'পেঁয়াজ',Mustard:'সরিষা',Lentil:'মসুর ডাল',Jute:'পাট',Cauliflower:'ফুলকপি ও বাঁধাকপি',Mango:'আম',Banana:'কলা'};
+const crops=Object.keys(CROPBN);
 const D=[
 {c:'Rice',n:'Rice blast',bn:'ধানের ব্লাস্ট',cause:'Fungus (Magnaporthe oryzae)',sym:'Eye-shaped grey spots with brown edges on leaves; neck turns black and panicles break.',tr:['Spray tricyclazole or a strobilurin fungicide at first spots, repeat after 7–10 days','Stop extra urea while disease is active','Keep the field flooded 5–7 cm'],pr:['Grow tolerant varieties','Use balanced fertilizer with potash','Treat seed before sowing']},
 {c:'Rice',n:'Bacterial leaf blight',bn:'পাতা পোড়া রোগ',cause:'Bacterium (Xanthomonas oryzae)',sym:'Leaf tips and edges turn yellow then straw-white, with wavy margins; milky ooze in the morning.',tr:['Drain the field for a few days, then re-flood','Stop nitrogen top-dressing; apply potash','No spray cures it; remove badly hit hills'],pr:['Plant resistant varieties','Avoid cutting seedling tips at transplanting','Keep bunds and channels clean']},
@@ -353,11 +354,33 @@ const D=[
 {c:'Tomato',n:'Leaf curl virus',bn:'পাতা কোঁকড়ানো রোগ',cause:'Virus spread by whitefly',sym:'Leaves curl upward, small and yellow; plants stunted with few fruits.',tr:['Pull out and destroy infected plants early','Control whitefly with yellow sticky traps or imidacloprid'],pr:['Raise seedlings under net','Plant tolerant varieties']},
 {c:'Potato',n:'Late blight',bn:'আলুর নাবি ধসা',cause:'Water mould (Phytophthora infestans)',sym:'Black-brown patches spreading from leaf edges; white growth under leaves in fog; whole field can collapse in days.',tr:['Spray metalaxyl + mancozeb immediately, then every 7 days','Stop irrigation during foggy spells'],pr:['Preventive mancozeb before fog','Use certified seed tubers','Earth up ridges well']},
 {c:'Wheat',n:'Wheat blast',bn:'গমের ব্লাস্ট',cause:'Fungus (Magnaporthe oryzae Triticum)',sym:'Ears bleach white above a dark point on the stalk, grains shrivel or are absent.',tr:['Spray tebuconazole + trifloxystrobin at heading','Report to the extension office; it spreads fast'],pr:['Sow early, by late November','Use tolerant varieties and treated seed']},
-{c:'Jute',n:'Stem rot',bn:'কাণ্ড পচা রোগ',cause:'Fungus (Macrophomina phaseolina)',sym:'Black patches on the stem that girdle it; plants wilt and break.',tr:['Remove affected plants','Spray carbendazim on young plants if patches appear'],pr:['Treat seed','Avoid waterlogging at early stage']}];
+{c:'Jute',n:'Stem rot',bn:'কাণ্ড পচা রোগ',cause:'Fungus (Macrophomina phaseolina)',sym:'Black patches on the stem that girdle it; plants wilt and break.',tr:['Remove affected plants','Spray carbendazim on young plants if patches appear'],pr:['Treat seed','Avoid waterlogging at early stage']},
+{c:'Rice',n:'Brown planthopper (pest)',bn:'বাদামি গাছফড়িং',cause:'Insect (Nilaparvata lugens)',sym:'Round patches of plants turn yellow then brown and dry (hopper burn); brown hoppers crowd at the base of stems.',tr:['Drain the field for 3–4 days','Spray pymetrozine or dinotefuran at the plant base, not the top','Stop extra urea'],pr:['Avoid excess nitrogen','Wider spacing and alleys every 2 m','Use light traps to watch numbers']},
+{c:'Wheat',n:'Leaf rust',bn:'পাতার মরিচা রোগ',cause:'Fungus (Puccinia triticina)',sym:'Small round orange-brown pustules scattered on leaves that leave rusty powder on your fingers.',tr:['Spray propiconazole at first pustules, repeat after 12–15 days if needed'],pr:['Grow rust-resistant varieties','Sow on time, by late November']},
+{c:'Maize',n:'Fall armyworm (pest)',bn:'ফল আর্মিওয়ার্ম',cause:'Insect (Spodoptera frugiperda)',sym:'Ragged holes in young leaves, sawdust-like droppings in the whorl; caterpillars with an upside-down Y on the head.',tr:['Spray emamectin benzoate or spinetoram into the whorl in the evening','Hand-pick egg masses and young larvae'],pr:['Pheromone traps from sowing','Sow early and at the same time as neighbours','Scout twice a week for the first 6 weeks']},
+{c:'Maize',n:'Turcicum leaf blight',bn:'পাতা ঝলসানো রোগ',cause:'Fungus (Exserohilum turcicum)',sym:'Long, cigar-shaped grey-green to tan lesions on leaves, starting low on the plant.',tr:['Spray propiconazole or mancozeb when lesions appear on lower leaves'],pr:['Grow tolerant hybrids','Bury or remove crop residue','Rotate with non-cereal crops']},
+{c:'Brinjal',n:'Fruit and shoot borer (pest)',bn:'বেগুনের ডগা ও ফল ছিদ্রকারী পোকা',cause:'Insect (Leucinodes orbonalis)',sym:'Shoot tips wilt and droop; fruits have small holes plugged with droppings and are tunnelled inside.',tr:['Cut and destroy wilted shoots and holed fruits every week','Use sex pheromone traps, 1 per 5 decimals'],pr:['Grow BARI Bt Begun varieties','Do not leave infested fruit in the field','Keep weekly clipping through the season']},
+{c:'Brinjal',n:'Bacterial wilt',bn:'ঢলে পড়া রোগ',cause:'Bacterium (Ralstonia solanacearum)',sym:'Plant wilts suddenly while leaves stay green; a cut stem in clear water gives a milky stream.',tr:['No spray cures it; pull out and destroy wilted plants','Do not move soil or water from sick patches'],pr:['Rotate with rice or cereals for 2–3 years','Use grafted seedlings on resistant rootstock','Add lime to acidic soil']},
+{c:'Chilli',n:'Anthracnose (fruit rot)',bn:'অ্যানথ্রাকনোজ / ফল পচা',cause:'Fungus (Colletotrichum spp.)',sym:'Sunken dark round spots with rings on ripening fruits; branch tips die back.',tr:['Remove rotten fruits','Spray propiconazole or carbendazim every 10–12 days in wet weather'],pr:['Use disease-free, treated seed','Avoid overhead watering','Do not grow after tomato or brinjal']},
+{c:'Chilli',n:'Leaf curl',bn:'মরিচের পাতা কোঁকড়ানো',cause:'Virus, plus thrips and mites',sym:'Leaves curl, crinkle and stay small; plants bushy and stunted with few fruits.',tr:['Remove badly curled plants early','Control thrips, mites and whitefly (abamectin or imidacloprid)'],pr:['Raise seedlings under insect net','Yellow and blue sticky traps','Keep field edges weed-free']},
+{c:'Onion',n:'Purple blotch',bn:'পার্পল ব্লচ',cause:'Fungus (Alternaria porri)',sym:'Small white spots that grow into purple patches with yellow edges; leaves break and dry from the tip.',tr:['Spray iprodione or mancozeb every 10 days from first spots','Add a sticker to the spray so it holds on the waxy leaves'],pr:['Rotate 2–3 years away from onion and garlic','Avoid excess nitrogen','Use healthy bulbs or seed']},
+{c:'Mustard',n:'Alternaria blight',bn:'সরিষার পাতা ঝলসানো',cause:'Fungus (Alternaria brassicae)',sym:'Dark round spots with rings on leaves and pods; pods shrivel and seeds stay small.',tr:['Spray iprodione 3 times at 10-day gaps from the first spots'],pr:['Sow by early November','Use clean treated seed','Balanced fertilizer with boron']},
+{c:'Mustard',n:'Aphid (pest)',bn:'সরিষার জাব পোকা',cause:'Insect (Lipaphis erysimi)',sym:'Grey-green insects crowd on flower tops and young pods; plants sticky and stunted.',tr:['Spray only when many plants are covered','Spray late afternoon, when bees are not flying'],pr:['Early sowing avoids the worst attack','Keep bee boxes away from sprayed fields']},
+{c:'Lentil',n:'Stemphylium blight',bn:'স্টেমফাইলিয়াম ব্লাইট',cause:'Fungus (Stemphylium botryosum)',sym:'Small light brown spots on leaflets, leaves drop fast and plants look burnt, often after foggy spells in February.',tr:['Spray iprodione at first symptoms, repeat after 10 days'],pr:['Grow tolerant BARI Masur varieties','Sow by mid-November','Do not over-seed']},
+{c:'Lentil',n:'Foot and root rot',bn:'গোড়া পচা রোগ',cause:'Fungi (Fusarium, Sclerotium)',sym:'Seedlings yellow and wilt; stem base rots and has white fungal threads.',tr:['Remove dead plants','Drench the base with carbendazim if many plants die'],pr:['Treat seed with a fungicide','Avoid waterlogging','Rotate with cereals']},
+{c:'Jute',n:'Anthracnose',bn:'পাটের অ্যানথ্রাকনোজ',cause:'Fungus (Colletotrichum corchori)',sym:'Sunken brown spots and cracks on the stem; fibre quality falls.',tr:['Spray mancozeb when spots appear'],pr:['Treat seed','Remove infected plants and crop debris']},
+{c:'Cauliflower',n:'Black rot',bn:'কালো পচা রোগ',cause:'Bacterium (Xanthomonas campestris)',sym:'V-shaped yellow patches from the leaf edge with black veins; heads small and rot.',tr:['Remove affected leaves and plants','Copper spray can slow the spread'],pr:['Hot-water treat seed (50°C for 30 min)','Rotate 2–3 years away from cabbage family','Do not work in a wet crop']},
+{c:'Cauliflower',n:'Alternaria leaf spot',bn:'পাতায় দাগ রোগ',cause:'Fungus (Alternaria brassicicola)',sym:'Round brown-black spots with rings on older leaves; spots on curds in damp weather.',tr:['Spray iprodione or mancozeb every 10 days'],pr:['Use treated seed','Keep plants spaced for air']},
+{c:'Mango',n:'Anthracnose',bn:'আমের অ্যানথ্রাকনোজ',cause:'Fungus (Colletotrichum gloeosporioides)',sym:'Black spots on young leaves; flower clusters blacken and drop; fruits get black sunken spots.',tr:['Spray mancozeb or carbendazim when flower clusters appear, again at pea-size fruit'],pr:['Prune dead twigs after harvest','Clean fallen leaves under the tree']},
+{c:'Mango',n:'Mango hopper (pest)',bn:'আমের হপার পোকা',cause:'Insect (Idioscopus spp.)',sym:'Many small wedge-shaped insects jump from flowers; sticky honeydew and black sooty mould; flowers drop.',tr:['Spray cypermethrin or imidacloprid before flowers open, and once more 3 weeks later'],pr:['Prune for light and air in the canopy','Do not spray in full bloom; protect bees']},
+{c:'Banana',n:'Panama wilt',bn:'পানামা রোগ',cause:'Fungus (Fusarium oxysporum f. sp. cubense)',sym:'Older leaves yellow from the edges and hang down; the stem base splits; brown streaks inside.',tr:['No cure; dig out and burn the whole plant','Do not move soil or suckers from that spot'],pr:['Plant disease-free tissue-culture suckers','Rotate with rice where possible','Good drainage']},
+{c:'Banana',n:'Sigatoka leaf spot',bn:'সিগাটোকা পাতার দাগ',cause:'Fungus (Mycosphaerella spp.)',sym:'Pale streaks that become long brown spots with grey centres; leaves dry early and bunches are small.',tr:['Cut and remove badly spotted leaves','Spray propiconazole with oil every 3–4 weeks in the rainy season'],pr:['Wider spacing','Remove extra suckers','Drain standing water']}];
 
 /* ---------- diagnose ---------- */
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
-$('dCrop').innerHTML=opts(crops);$('aCrop').innerHTML=opts(['Rice','Tomato','Potato','Wheat']);$('mCrop').innerHTML=opts(['Rice (coarse)','Potato','Onion','Tomato','Wheat','Green chilli']);
+const MKBN={'Rice (coarse)':'মোটা চাল','Rice (fine)':'সরু চাল','Wheat':'গম','Maize':'ভুট্টা','Potato':'আলু','Onion':'পেঁয়াজ','Garlic':'রসুন','Lentil':'মসুর ডাল','Mustard seed':'সরিষা','Tomato':'টমেটো','Brinjal':'বেগুন','Green chilli':'কাঁচা মরিচ','Cauliflower':'ফুলকপি','Cabbage':'বাঁধাকপি','Ginger':'আদা'};
+const cOpts=a=>a.map(x=>`<option value="${x}">${x} · ${CROPBN[x]}</option>`).join('');
+$('dCrop').innerHTML=cOpts(crops);$('aCrop').innerHTML=cOpts(crops.filter(c=>c!=='Mango'&&c!=='Banana'));$('mCrop').innerHTML=Object.keys(MKBN).map(k=>`<option value="${k}">${k} · ${MKBN[k]}</option>`).join('');
 let photo=null;
 $('dFile').onchange=e=>{const f=e.target.files[0];if(!f)return;photo=f;const r=new FileReader();r.onload=()=>{$('dPrev').innerHTML=`<img alt="Your leaf photo" src="${r.result}">`};r.readAsDataURL(f)};
 const card=d=>`<h3>${esc(d.n)} <span class="mute small">${esc(d.bn)}</span></h3><p class="small"><span class="tag">${d.c}</span> <span class="tag soil">${esc(d.cause)}</span></p><p>${esc(d.sym)}</p>`;
@@ -376,7 +399,10 @@ const lib=()=>{const q=$('libQ').value.toLowerCase();$('lib').innerHTML=D.filter
 $('libQ').oninput=lib;lib();
 
 /* ---------- advisor ---------- */
-const stages={Rice:['Seedbed','Transplanting','Tillering','Panicle initiation','Flowering','Ripening'],Tomato:['Seedling','Transplanting','Flowering','Fruiting'],Potato:['Planting','Emergence','Tuber forming','Maturity'],Wheat:['Sowing','Crown root','Tillering','Heading','Grain filling']};
+const stages={Rice:['Seedbed','Transplanting','Tillering','Panicle initiation','Flowering','Ripening'],Tomato:['Seedling','Transplanting','Flowering','Fruiting'],Potato:['Planting','Emergence','Tuber forming','Maturity'],Wheat:['Sowing','Crown root','Tillering','Heading','Grain filling'],
+Maize:['Sowing','Knee-high','Tasselling','Grain filling'],Brinjal:['Seedling','Transplanting','Flowering','Fruiting'],Chilli:['Seedling','Transplanting','Flowering','Fruiting'],
+Onion:['Planting','Leaf growth','Bulbing','Maturity'],Mustard:['Sowing','Vegetative','Flowering','Pod filling'],Lentil:['Sowing','Vegetative','Flowering','Pod filling'],
+Jute:['Sowing','Thinning','Growth','Harvest and retting'],Cauliflower:['Seedling','Transplanting','Head forming','Harvest']};
 /* ---------- weather: live from Open-Meteo ---------- */
 // All 64 districts of Bangladesh: English name, Bangla name, latitude, longitude (district town)
 const DIST=[
@@ -517,6 +543,30 @@ const advise=()=>{
   t.push([wetD?`Spray mancozeb before ${wetN}`:'Spray mancozeb this week',(wetD?`${wetN} shows a ${wetD.rain}% rain chance with cool nights.`:'Cool, humid nights are forecast.')+' Late blight spreads in exactly these damp, cool spells, and the spray only protects leaves it covers before infection.',1]);
   t.push([sandy?'Water lightly every 5–6 days':'Water every 8–10 days, in furrows not over leaves','Wet leaves stay wet overnight in winter and invite blight; furrow watering keeps them dry.']);
   if(s==='Tuber forming'||s==='Fruiting')t.push(['Side-dress potash (MoP)','Potash at this stage fills tubers and fruit and toughens skins for storage.']);
+ }else if(c==='Maize'){
+  if(s==='Sowing'||s==='Knee-high')t.push(['Check the whorls for fall armyworm twice a week','Young maize is what the caterpillar attacks first; treating the whorl early is cheap and works.',1]);
+  if(s==='Knee-high')t.push(['Second urea split and earth up the rows','Maize takes up most nitrogen from knee-high to tasselling. Earthing up stops lodging.']);
+  t.push([s==='Tasselling'?'Irrigate now: never let maize go dry at tasselling':'Irrigate every 15–20 days in winter','Water stress at tasselling and silking causes empty cobs more than at any other time.']);
+ }else if(c==='Brinjal'||c==='Chilli'){
+  if(c==='Brinjal')t.push(['Clip wilted shoots and holed fruits every week','Shoot and fruit borer hides inside; clipping and destroying them breaks its life cycle better than sprays.',1]);
+  else t.push(['Watch for curled leaves and thrips','Dry, warm spells increase thrips and mites, which spread leaf curl.',1]);
+  t.push([sandy?'Water every 4–5 days':'Water every 7–10 days in furrows','Even moisture prevents flower and fruit drop.']);
+  if(s==='Flowering'||s==='Fruiting')t.push(['Side-dress urea and MoP after each 2–3 pickings','Continuous picking takes nutrients out; small regular doses keep yields steady.']);
+ }else if(c==='Onion'){
+  t.push(['Irrigate every 8–10 days, stop 2–3 weeks before harvest','Late watering makes bulbs rot in storage.']);
+  t.push(['Scout for purple blotch after foggy or dewy nights','Long leaf wetness from fog and dew lets the blotch fungus infect.',1]);
+ }else if(c==='Mustard'){
+  if(s==='Flowering')t.push(['Protect bees: spray only in late afternoon','Bees raise mustard yield by pollinating, and morning sprays kill them.',1]);
+  t.push(['One irrigation at flowering if the soil is dry','Mustard is fairly drought tolerant but yield drops if dry at flowering and pod filling.']);
+ }else if(c==='Lentil'){
+  t.push(['No urea needed after sowing','Lentil fixes its own nitrogen. Extra nitrogen makes leafy plants that get blight.']);
+  t.push(['Watch for Stemphylium blight after foggy spells','The blight spreads fast in February fog; one spray at first spots saves the crop.',1]);
+ }else if(c==='Jute'){
+  t.push(['Thin plants to 7–10 cm apart at 3 weeks','Crowded jute gives thin, weak fibre.']);
+  t.push(['Top-dress urea after thinning, before rain','Rain right after top-dressing helps the urea into the soil, but heavy rain washes it off.']);
+ }else if(c==='Cauliflower'){
+  t.push(['Top-dress urea and MoP 3 and 5 weeks after transplanting','Cabbage family crops need steady nitrogen to make a big head.']);
+  t.push(['Water every 7–8 days, keep the soil moist','Dry soil at head forming makes small, loose heads.']);
  }else{
   t.push(['Give the first irrigation at crown root stage, about 20 days after sowing','This is the most water-sensitive stage of wheat. Missing it cuts yield more than missing any later irrigation.']);
   if(s==='Heading')t.push(['Protective spray against wheat blast at heading','Warm, humid spells during heading allow blast. A spray at heading is the window that works.',1]);
@@ -529,7 +579,7 @@ renderWx();setStages();
 
 /* ---------- market ---------- */
 const mkts=['Karwan Bazar, Dhaka','Bogura','Rajshahi','Jashore','Mymensingh'];
-const base={'Rice (coarse)':52,'Potato':28,'Onion':78,'Tomato':45,'Wheat':40,'Green chilli':95};
+const base={'Rice (coarse)':52,'Rice (fine)':75,'Wheat':40,'Maize':30,'Potato':28,'Onion':78,'Garlic':120,'Lentil':95,'Mustard seed':90,'Tomato':45,'Brinjal':40,'Green chilli':95,'Cauliflower':30,'Cabbage':20,'Ginger':140};
 const seed=(s)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
 const priceRows=c=>mkts.map(m=>{const h=seed(c+m);const p=base[c]*(0.88+(h%25)/100);const ch=((h%13)-6)/2;return{m,p:Math.round(p),ch}});
 const market=()=>{
