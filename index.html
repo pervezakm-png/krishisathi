@@ -220,6 +220,9 @@ nav.bot{display:none}
   <!-- MARKET -->
   <section class="view" id="v-market">
    <h1 data-t="market">Market prices</h1>
+   <div class="card" id="mLive" hidden><div class="row" style="justify-content:space-between"><h3 style="margin:0">Official prices today</h3><input id="mLiveQ" placeholder="Search" style="max-width:200px" aria-label="Search prices"></div>
+    <p class="small mute" id="mLiveMeta"></p><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th class="n">Wholesale (Tk)</th><th class="n">Retail (Tk)</th></tr></thead><tbody id="mLiveTb"></tbody></table></div></div>
+   <h3 id="mSampleH" hidden style="margin-top:8px">Sample market comparison</h3>
    <div class="row"><select id="mCrop" style="max-width:240px" aria-label="Crop"></select><span class="note">Sample prices in taka per kg, wholesale</span></div>
    <div class="g2" style="margin-top:16px">
     <div class="card"><h3 id="mBest"></h3><div class="scroll"><table><thead><tr><th>Market</th><th class="n">Today</th><th class="n">Change</th></tr></thead><tbody id="mTb"></tbody></table></div></div>
@@ -593,6 +596,17 @@ const market=()=>{
  $('mTxt').textContent=`${c} is ${d>=0?'up':'down'} Tk ${Math.abs(d).toFixed(1)} per kg over two weeks at Karwan Bazar. ${d>=0?'If you can store safely, prices are rising.':'Prices are easing, so selling soon may be better.'}`;
 };
 $('mCrop').onchange=market;market();
+/* real prices: data/prices.json is written every morning by the daily collector */
+let live=null;
+const rng=(a,b)=>a==null?'–':a===b||b==null?String(a):a+'–'+b;
+const liveR=()=>{if(!live)return;const q=$('mLiveQ').value.toLowerCase();
+ $('mLiveTb').innerHTML=live.items.filter(i=>(i.name+' '+(i.bn||'')).toLowerCase().includes(q)).map(i=>`<tr><td>${esc(lang==='bn'&&i.bn?i.bn:i.name)}${i.unit?` <span class="small mute">/${esc(i.unit)}</span>`:''}</td><td class="n">${rng(i.wholesale_min,i.wholesale_max)}</td><td class="n">${rng(i.retail_min,i.retail_max)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute">No match.</td></tr>'};
+const loadLive=async()=>{let j=null;
+ try{const r=await fetch('data/prices.json',{cache:'no-cache'});if(r.ok){j=await r.json();store('prices',j)}}catch(e){}
+ if(!j)j=load('prices',null);if(!j||!j.items||!j.items.length)return;live=j;
+ $('mLive').hidden=false;$('mSampleH').hidden=false;
+ $('mLiveMeta').innerHTML=`${esc(j.market||'')} · ${esc(j.date||'')} · Source: <a href="${esc(j.source_url||'#')}" target="_blank" rel="noopener">${esc(j.source||'')}</a>`;liveR()};
+$('mLiveQ').oninput=liveR;document.addEventListener('ks:lang',liveR);loadLive();
 $('snap').innerHTML=['Rice (coarse)','Potato','Onion'].map(c=>{const r=priceRows(c)[1];return`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${c}</span><span><b>Tk ${r.p}</b> <span class="${r.ch>=0?'up':'dn'} small">${r.ch>=0?'+':''}${r.ch.toFixed(1)}</span></span></div>`}).join('');
 
 /* ---------- community ---------- */
